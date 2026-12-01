@@ -27,3 +27,13 @@
 - 計測コードは各ページの `</head>` 直前。新しいページを作ったら同じコードを入れる
 - 自分の閲覧は数えない：各ブラウザで一度だけ `https://komarigoto-lab.pages.dev/?mmc-internal=1` を開く（`?mmc-internal=0` で解除）。内蔵ブラウザは設定済み
 - 11/13 に Vercel 側で数えた分は、Vercel のダッシュボード（mmcreate-site → Analytics）に残っている
+
+## ツールの利用回数（2026-12-01 追加）
+- 何を数えるか：各ツールのページを開いてから、最初にツールを操作したとき（入力・選択・ボタン）に1回。ページを開いただけでは数えない。送るのは「どのツールか」だけで、入力内容・IPアドレスは保存しない
+- 仕組み：`assets/usage.js`（各ツールの `</body>` 直前で読み込み）→ `functions/api/use.js`（Cloudflare Pages Functions）→ D1 データベース `komarigoto-usage`（Pages の設定 → Bindings で変数名 `DB`）。費用は無料枠の範囲
+- 自分の閲覧は数えない（Web Analytics と同じ `?mmc-internal=1` の設定を見る）
+- 見る場所：Cloudflare ダッシュボード → Storage & databases → D1 → komarigoto-usage → Console で次のSQLを実行
+  - 直近7日のツール別：`SELECT tool, SUM(n) AS uses FROM usage WHERE day >= date('now','+9 hours','-6 days') GROUP BY tool ORDER BY uses DESC;`
+  - 日別：`SELECT day, tool, n FROM usage ORDER BY day DESC, n DESC LIMIT 100;`
+- 新しいツールを作ったら、`<script src="../../assets/usage.js" defer></script>` を入れ、`functions/api/use.js` の TOOLS にツール名（フォルダ名）を足す。フッターの注記「このページでは、ツールが使われた回数だけを数えています（入力した内容は送りません）。」も入れる
+- 外部のツール（フリマ利益ノート）とアプリ（こそだてノート・マイ棚）は対象外
