@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>年収の壁 今年あといくら働ける？計算｜2026年（令和8年分）の178万円・136万円の壁まで、あと何円・何時間｜こまりごとラボ</title>
+<meta name="description" content="2026年（令和8年分）の年収の壁まで、今年あといくら・何時間働けるかを計算する無料ツール。1〜12月に受け取った給与を月ごとに入れると、本人の所得税（178万円）、親・配偶者の扶養の控除（136万円・159万円・197万円・207万円）、社会保険の扶養（130万円・150万円）の線まで、残りの月に1か月あたりあと何円かがわかります。登録不要・入力内容は送信しません。">
+<meta property="og:title" content="年収の壁 今年あといくら働ける？計算（2026年・令和8年分）">
+<meta property="og:description" content="1〜12月の給与を入れると、178万円・136万円などの壁まで、残りの月に1か月あたりあと何円・何時間かがわかる無料ツール。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="こまりごとラボ">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:url" content="https://komarigoto-lab.pages.dev/tools/nenshu-kabe/">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://komarigoto-lab.pages.dev/tools/nenshu-kabe/">
+<meta name="theme-color" content="#F4F7F9">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/tool.css">
+<style>
+.sec{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px}
+.sec:first-child{border-top:0;margin-top:0;padding-top:0}
+.sec-h{font-size:16px;font-weight:900;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.sec-h .no{flex:none;display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--paper);font-size:13px}
+.who{display:grid;grid-template-columns:1fr;gap:6px}
+.who input{position:absolute;opacity:0;pointer-events:none}
+.who label{display:block;border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;font-weight:700;font-size:14.5px;line-height:1.45;cursor:pointer;background:var(--sheet)}
+.who label small{display:block;font-weight:500;font-size:12px;color:var(--ink-soft)}
+.who input:checked + label{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.who input:checked + label small{color:#D6E0E8}
+.who input:focus-visible + label{outline:3px solid var(--check);outline-offset:2px}
+.mode{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+.mode input{position:absolute;opacity:0;pointer-events:none}
+.mode label{display:flex;align-items:center;justify-content:center;min-height:42px;border:1.5px solid var(--line);border-radius:10px;font-weight:700;font-size:14px;cursor:pointer;background:var(--sheet)}
+.mode input:checked + label{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.mode input:focus-visible + label{outline:3px solid var(--check);outline-offset:2px}
+.months{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.months label{font-size:12.5px;font-weight:700;color:var(--ink-soft);display:block;line-height:1.3}
+.months input{min-height:42px;padding:6px 8px;font-size:15px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.k{font-size:12.5px;font-weight:700;color:var(--ink-soft);display:block;margin-bottom:2px;line-height:1.4}
+.sum{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;margin:0 0 10px;font-variant-numeric:tabular-nums}
+.sum b{font-size:17px}
+.walls{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.wall{background:var(--sheet);border:1px solid var(--line);border-left:6px solid var(--check);border-radius:10px;padding:10px 12px}
+.wall.over{border-left-color:var(--warn)}
+.wall.ref{border-left-color:var(--line)}
+.wall .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 10px}
+.wall .nm{font-weight:900;font-size:15px}
+.wall .line{font-size:13px;color:var(--ink-soft);white-space:nowrap}
+.wall .left{font-size:clamp(22px,6vw,28px);font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3;margin-top:2px}
+.wall .left small{font-size:.5em;margin-left:2px}
+.wall.over .left{color:var(--warn)}
+.wall .per{font-size:14px;font-variant-numeric:tabular-nums;margin:2px 0 0}
+.wall .what{font-size:12.5px;color:var(--ink-soft);margin:4px 0 0;line-height:1.6}
+.tagref{display:inline-block;font-size:11px;font-weight:700;border:1px solid var(--line);border-radius:999px;padding:0 7px;margin-left:6px;vertical-align:2px;color:var(--ink-soft)}
+.caution{margin-top:14px;font-size:13.5px;border-left:4px solid var(--warn);padding:8px 12px;background:#FFF;border-radius:0 8px 8px 0}
+.caution p{margin:0}
+.caution p + p{margin-top:4px}
+.src{font-size:13px}
+.src a{word-break:break-all}
+@media (max-width:420px){.months{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<script src="../../assets/analytics.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header class="site-head">
+    <a class="logo" href="../../" aria-label="こまりごとラボ トップへ"><span>こまりごと</span>ラボ</a>
+    <nav><a href="../../#tools">ツール一覧</a></nav>
+  </header>
+  <p class="crumb"><a href="../../">トップ</a> ／ <a href="../../#tools">ツール</a> ／ 年収の壁 今年あといくら働ける？</p>
+
+  <main class="layout">
+    <div class="tool-col">
+      <p class="worry">「<mark>12月、あといくらまで働ける？</mark>」</p>
+      <h1>年収の壁　今年あといくら働ける？</h1>
+      <p class="lead">今年（2026年）受け取った給与を月ごとに入れると、税金と扶養の「壁」の金額まで、あと何円か・残りの月に1か月あたり何円かがわかります。時給を入れると、何時間ぶんかも出ます。2026年分（令和8年分）の金額で計算します。</p>
+
+      <form class="card" id="form" autocomplete="off" onsubmit="return false">
+        <div class="sec">
+          <h2 class="sec-h"><span class="no">1</span>あなたは？</h2>
+          <div class="who" role="radiogroup" aria-label="あなたの立場">
+            <input type="radio" name="who" id="wStudent" value="student" checked><label for="wStudent">親などの扶養に入っている、19〜22歳<small>2026年12月31日に19歳以上23歳未満の人（大学生・専門学校生など）</small></label>
+            <input type="radio" name="who" id="wChild" value="child"><label for="wChild">親などの扶養に入っている、上と違う年齢<small>16〜18歳、23歳以上の子、親・祖父母など</small></label>
+            <input type="radio" name="who" id="wSpouse" value="spouse"><label for="wSpouse">夫・妻の扶養に入っている<small>パート・アルバイトの配偶者</small></label>
+            <input type="radio" name="who" id="wSelf" value="self"><label for="wSelf">だれの扶養にも入っていない<small>自分の所得税の線だけを見ます</small></label>
+          </div>
+        </div>
+
+        <div class="sec">
+          <h2 class="sec-h"><span class="no">2</span>今年受け取った給与</h2>
+          <div class="mode" role="radiogroup" aria-label="入れ方">
+            <input type="radio" name="mode" id="mMonth" value="month" checked><label for="mMonth">月ごとに入れる</label>
+            <input type="radio" name="mode" id="mTotal" value="total"><label for="mTotal">合計で入れる</label>
+          </div>
+          <div id="byMonth">
+            <div class="months" id="months"></div>
+            <p class="hint">給与明細の「総支給額」（税金などが引かれる前の金額）を、<b>受け取った月</b>に入れます。これから受け取る月は空欄のままにしてください（空欄の月を「残りの月」として数えます）。受け取りがなかった月は 0 を入れます。賞与（ボーナス）も入れます。勤め先が複数ある人は、すべての勤め先の給与を合わせて入れます。すでに過ぎた月を空欄にすると「残りの月」として数えてしまうので、0 を入れてください。</p>
+          </div>
+          <div id="byTotal" hidden>
+            <div class="g2">
+              <div><label class="k" for="total">今年これまでに受け取った給与の合計</label><div class="inline"><input type="number" id="total" inputmode="numeric" min="0" step="1" placeholder="例）1250000"><span class="unit">円</span></div></div>
+              <div><label class="k" for="restN">これから受け取る回数（月）</label><div class="inline"><input type="number" id="restN" inputmode="numeric" min="0" max="12" step="1" value="1"><span class="unit">か月</span></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sec">
+          <h2 class="sec-h"><span class="no">3</span>時給（なくても計算できます）</h2>
+          <div class="g2">
+            <div><label class="k" for="wage">時給</label><div class="inline"><input type="number" id="wage" inputmode="numeric" min="0" step="1" placeholder="例）1200"><span class="unit">円</span></div></div>
+          </div>
+        </div>
+
+        <div class="result" id="result" aria-live="polite"></div>
+
+        <div class="caution">
+          <p><b>結果は、入れた金額から出した目安です。</b>扶養に入れるか・外れるかを判定するものではありません。給与のほかに収入（業務委託・副業・アルバイト以外の所得など）がある人や、ほかの控除がある人は、計算が変わります。</p>
+          <p>社会保険（健康保険）の扶養は、税金とは数え方が違います。最終的な判断は、家族が入っている健康保険（会社の健康保険組合・協会けんぽなど）にご確認ください。</p>
+          <p>働く時間や月の給与、会社の規模によっては、扶養の線とは別に、勤務先で自分が社会保険に入ることになる場合があります。勤務先にご確認ください。</p>
+          <p>給与から引かれた所得税は、年末調整や確定申告で精算されます。年の途中で仕事を辞めた人や、勤め先が複数ある人は、確定申告で戻ることがあります。</p>
+        </div>
+      </form>
+    </div>
+
+    <aside class="side">
+      <h2>使い方</h2>
+      <dl>
+        <dt>1. あなたは？</dt>
+        <dd>だれの扶養に入っているかで、見る「壁」が変わります。いちばん近いものを選びます。</dd>
+        <dt>2. 今年受け取った給与</dt>
+        <dd>1月〜12月に<b>受け取った</b>給与の総支給額を入れます。税金では、働いた月ではなく受け取った日で年を数えます（12月に働いた分を1月に受け取るなら、来年の分）。通勤手当（非課税の範囲）は入れません（社会保険の扶養では通勤手当も数えます）。</dd>
+        <dt>3. 時給</dt>
+        <dd>入れると、「あと何円」を時給で割った時間も出します。</dd>
+      </dl>
+
+      <h2 style="margin-top:28px">2026年（令和8年分）の主な壁</h2>
+      <dl>
+        <dt>178万円　本人の所得税</dt>
+        <dd>給与だけの人は、年178万円までなら所得税がかからない計算です。国税庁の資料にある基礎控除104万円（合計所得132万円以下の場合）と、給与所得控除の最低額74万円を足して、このツールで計算した金額です。超えると、超えた分に所得税がかかります。住民税は、178万円よりかなり低い金額からかかることがあります（市区町村によって違います）。</dd>
+        <dt>136万円　親・配偶者の扶養の控除</dt>
+        <dd>給与だけの家族は、年136万円以下なら、扶養している人が扶養控除・配偶者控除の対象にできます（2025年分は123万円）。</dd>
+        <dt>159万円・197万円　19〜22歳の子</dt>
+        <dd>136万円を超えても、159万円までは親の所得税の控除の額（63万円）は変わりません（特定親族特別控除）。159万円を超えると少しずつ減り、197万円を超えるとなくなります。</dd>
+        <dt>159万円・207万円　配偶者</dt>
+        <dd>136万円を超えると配偶者特別控除に変わります。159万円までは控除の額が変わらず、超えると少しずつ減り、207万円を超えるとなくなります（扶養している人の所得が900万円以下で、配偶者が70歳未満の場合。扶養している人の所得が1,000万円を超えると、配偶者控除・配偶者特別控除は受けられません）。</dd>
+        <dt>130万円・150万円　社会保険の扶養</dt>
+        <dd>健康保険の扶養は、原則として年収130万円未満、19歳以上23歳未満は150万円未満が目安です（60歳以上の人などは基準が違います）。税金と違い、これから1年間の見込み（通勤手当も含む）や、働く契約の内容で判断されます。</dd>
+        <dt>住民税</dt>
+        <dd>住民税がかかり始める金額は、お住まいの市区町村によって違うため、このツールでは計算しません。</dd>
+      </dl>
+
+      <h2 style="margin-top:28px">計算のしかた</h2>
+      <dl>
+        <dd>今年の合計 ＝ 入れた月の給与の合計</dd>
+        <dd>あと何円 ＝ 壁の金額 − 今年の合計（「未満」の壁は1円手前まで）</dd>
+        <dd>1か月あたり ＝ あと何円 ÷ 残りの月の数（1円未満は切り捨て）</dd>
+        <dd>時間 ＝ あと何円 ÷ 時給（1時間未満は切り捨て）</dd>
+      </dl>
+
+      <h2 style="margin-top:28px">このツールで扱わないこと</h2>
+      <dl>
+        <dd>扶養に入れる・外れるの判定、税額の計算、住民税、勤務先で社会保険に入る基準（勤務時間・会社の規模など）、会社の家族手当の基準、給与以外の収入がある場合の計算は扱いません。迷うときは、税務署・お住まいの市区町村・家族が入っている健康保険にご相談ください。</dd>
+      </dl>
+
+      <h2 style="margin-top:28px">出典（2026年12月1日に確認）</h2>
+      <dl class="src">
+        <dd>国税庁「令和８年度税制改正による所得税の基礎控除の引上げ等について」<br><a href="https://www.nta.go.jp/users/gensen/2026kiso/index.htm" target="_blank" rel="noopener">https://www.nta.go.jp/users/gensen/2026kiso/index.htm</a></dd>
+        <dd>国税庁「令和8年4月 源泉所得税の改正のあらまし」（基礎控除・給与所得控除・扶養親族等の所得要件・特定親族特別控除の表）<br><a href="https://www.nta.go.jp/publication/pamph/gensen/2026kaisei.pdf" target="_blank" rel="noopener">https://www.nta.go.jp/publication/pamph/gensen/2026kaisei.pdf</a></dd>
+        <dd>日本年金機構「19歳以上23歳未満の方の被扶養者認定における年間収入要件が変わります」<br><a href="https://www.nenkin.go.jp/oshirase/taisetu/2025/202508/0819.html" target="_blank" rel="noopener">https://www.nenkin.go.jp/oshirase/taisetu/2025/202508/0819.html</a></dd>
+        <dd>日本年金機構「労働契約内容による年間収入での被扶養者の認定の取り扱いについて」<br><a href="https://www.nenkin.go.jp/oshirase/taisetu/jigyosho/2026/202605/0501.html" target="_blank" rel="noopener">https://www.nenkin.go.jp/oshirase/taisetu/jigyosho/2026/202605/0501.html</a></dd>
+      </dl>
+      <p class="note-s">結果は入力した金額にもとづく目安です。入力した内容は、お使いの端末の中だけで計算し、どこにも送信・保存しません（ページを閉じると消えます）。</p>
+
+      <section class="related" aria-labelledby="rel-h">
+        <h2 id="rel-h">ほかのツール</h2>
+        <ul>
+          <li><a href="../salary/">時給・月給・年収の換算 <span>時給から年収はいくら？</span></a></li>
+          <li><a href="../days/">日数計算 <span>年末まであと何日？</span></a></li>
+          <li><a href="../kaji-anbun/">家事按分の計算 <span>自宅で仕事をしている人に</span></a></li>
+        </ul>
+      </section>
+    </aside>
+  </main>
+</div>
+
+<footer><div class="wrap"><a href="../../">こまりごとラボ トップ</a><a href="../../#tools">ほかのツール</a>© 2026 こまりごとラボ</div><div class="wrap" style="font-size:12px;opacity:.75;margin-top:6px">このページでは、ページの閲覧状況（Cloudflare Web Analytics）と、ツールが使われた回数を数えています（入力した内容は送りません）。</div></footer>
+
+<script>
+/*CORE-START*/
+var KABE = (function(){
+  "use strict";
+  // 2026年分（令和8年分）・給与だけの場合の金額（国税庁「令和8年4月 源泉所得税の改正のあらまし」、日本年金機構）
+  // lim: その金額まで（以下）。under:true は「未満」（1円手前まで）。
+  var W = {
+    tax178:   {name: "本人の所得税", lim: 1780000, line: "178万円まで", what: "超えると、超えた分に本人の所得税がかかります（給与だけで、ほかの控除を入れない場合）。住民税は、178万円よりかなり低い金額からかかることがあります（市区町村によって違います）。"},
+    dep136:   {name: "親などの扶養控除", lim: 1360000, line: "136万円以下", what: "超えると、親など扶養している人が扶養控除の対象にできなくなります。"},
+    stu159:   {name: "親の控除が減り始める", lim: 1590000, line: "159万円以下", what: "159万円までは、親の所得税の控除（63万円）は変わりません。136万円を超えると、税金上の「扶養親族」ではなくなり、特定親族特別控除に変わります（額は同じ。会社の家族手当などの基準に関わることがあります）。159万円を超えると、親の特定親族特別控除が段階的に減ります。"},
+    stu197:   {name: "親の控除がなくなる", lim: 1970000, line: "197万円以下", what: "超えると、親はあなたについての控除を受けられなくなります。"},
+    sp136:    {name: "配偶者控除", lim: 1360000, line: "136万円以下", what: "超えると、配偶者特別控除に変わります。159万円までは所得税の控除の額は同じです（扶養している人の所得が900万円以下で、配偶者が70歳未満の場合。扶養している人の所得が1,000万円を超えると、配偶者控除・配偶者特別控除は受けられません）。"},
+    sp159:    {name: "配偶者特別控除が減り始める", lim: 1590000, line: "159万円以下", what: "超えると、配偶者特別控除が段階的に減ります。"},
+    sp207:    {name: "配偶者特別控除がなくなる", lim: 2070000, line: "207万円以下", what: "超えると、配偶者特別控除がなくなります。"},
+    ss150:    {name: "社会保険の扶養（目安）", lim: 1500000, under: true, ref: true, line: "150万円未満", what: "19歳以上23歳未満の目安。健康保険の扶養は、これから1年間の見込みや働く契約の内容で判断されます。※この計算には通勤手当が入っていません。健康保険の扶養は通勤手当も含めて数えるため、通勤手当がある人は、そのぶん少なく見てください。年内の合計が線より下でも、月の収入が高い状態が続く見込みだと、扶養から外れることがあります。「あと何円」は年内の合計の目安で、健康保険の判断とは違います。"},
+    ss130:    {name: "社会保険の扶養（目安）", lim: 1300000, under: true, ref: true, line: "130万円未満", what: "原則の目安（60歳以上の人などは基準が違います）。健康保険の扶養は、これから1年間の見込みや働く契約の内容で判断されます。※この計算には通勤手当が入っていません。健康保険の扶養は通勤手当も含めて数えるため、通勤手当がある人は、そのぶん少なく見てください。年内の合計が線より下でも、月の収入が高い状態が続く見込みだと、扶養から外れることがあります。「あと何円」は年内の合計の目安で、健康保険の判断とは違います。"}
+  };
+  var SETS = {
+    student: ["ss150", "stu159", "tax178", "stu197"],
+    child:   ["ss130", "dep136", "tax178"],
+    spouse:  ["ss130", "sp136", "sp159", "tax178", "sp207"],
+    self:    ["tax178"]
+  };
+  function num(v){
+    v = String(v == null ? "" : v).replace(/[０-９．]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); }).replace(/[,，円\s]/g, "");
+    return v === "" ? NaN : Number(v);
+  }
+  // months: 12個（NaN＝空欄＝これから）。total/restN は「合計で入れる」用。
+  function calc(who, input, wage){
+    var set = SETS[who]; if (!set) return {error: "立場を選んでください。"};
+    var sum = 0, rest = 0, filled = 0;
+    if (input.mode === "total") {
+      if (isNaN(input.total)) return {empty: true};
+      if (input.total < 0) return {error: "給与の合計は0円以上で入れてください。"};
+      var r = isNaN(input.restN) ? 0 : input.restN;
+      if (r < 0 || r > 12 || Math.floor(r) !== r) return {error: "これから受け取る回数は0〜12の整数で入れてください。"};
+      sum = input.total; rest = r; filled = 1;
+    } else {
+      for (var i = 0; i < 12; i++) {
+        var m = input.months[i];
+        if (isNaN(m)) { rest++; continue; }
+        if (m < 0) return {error: (i + 1) + "月の給与は0円以上で入れてください。"};
+        sum += m; filled++;
+      }
+      if (filled === 0) return {empty: true};
+    }
+    var w = isNaN(wage) || wage <= 0 ? null : wage;
+    var walls = set.map(function(key){
+      var d = W[key];
+      var cap = d.under ? d.lim - 1 : d.lim;
+      var left = cap - sum;
+      var o = {key: key, name: d.name, line: d.line, what: d.what, ref: !!d.ref, left: left, over: left < 0, overBy: sum - d.lim};
+      if (!o.over) {
+        o.perMonth = rest > 0 ? Math.floor(left / rest) : null;
+        o.hours = w ? Math.floor(left / w) : null;
+        o.hoursPerMonth = (w && rest > 0) ? Math.floor(left / rest / w) : null;
+      }
+      return o;
+    });
+    walls.sort(function(a, b){ return a.left - b.left; });
+    return {sum: sum, rest: rest, walls: walls};
+  }
+  return {num: num, calc: calc, SETS: SETS, W: W};
+})();
+if (typeof module !== "undefined") module.exports = KABE;
+/*CORE-END*/
+
+(function(){
+  "use strict";
+  if (typeof document === "undefined") return;
+  var $ = function(id){ return document.getElementById(id); };
+  var K = KABE;
+  var yen = function(n){ return Math.round(n).toLocaleString("ja-JP"); };
+  var box = $("months"), html = "";
+  for (var i = 1; i <= 12; i++) {
+    html += '<div><label for="m' + i + '">' + i + '月</label><input type="number" id="m' + i + '" inputmode="numeric" min="0" step="1" placeholder="—"></div>';
+  }
+  box.innerHTML = html;
+
+  function val(name){ var r = document.querySelector('input[name="' + name + '"]:checked'); return r ? r.value : ""; }
+  function render(){
+    var mode = val("mode");
+    $("byMonth").hidden = mode !== "month";
+    $("byTotal").hidden = mode !== "total";
+    var months = [];
+    for (var i = 1; i <= 12; i++) months.push(K.num($("m" + i).value));
+    var r = K.calc(val("who"), {mode: mode, months: months, total: K.num($("total").value), restN: K.num($("restN").value)}, K.num($("wage").value));
+    var out = $("result");
+    if (r.empty) { out.innerHTML = '<p class="r-label">給与を入れると、ここに「あと何円」が出ます。</p>'; return; }
+    if (r.error) { out.innerHTML = '<p class="err">' + r.error + '</p>'; return; }
+    var h = '<p class="sum"><span>今年の合計 <b>' + yen(r.sum) + '円</b></span><span>残りの月 <b>' + r.rest + '</b>か月</span></p><ul class="walls">';
+    r.walls.forEach(function(x){
+      var cls = "wall" + (x.over ? " over" : "") + (x.ref ? " ref" : "");
+      h += '<li class="' + cls + '"><div class="top"><span class="nm">' + x.name + (x.ref ? '<span class="tagref">参考</span>' : '') + '</span><span class="line">' + x.line + '</span></div>';
+      if (x.over) {
+        h += '<div class="left">' + (x.overBy > 0 ? yen(x.overBy) + '<small>円 超えています</small>' : '<small>この金額に達しています</small>') + '</div>';
+      } else {
+        h += '<div class="left">あと ' + yen(x.left) + '<small>円</small></div>';
+        var per = [];
+        if (x.perMonth != null) per.push('残りの月に 1か月あたり ' + yen(x.perMonth) + '円');
+        if (x.hours != null) per.push('時給なら あと ' + x.hours.toLocaleString("ja-JP") + '時間' + (x.hoursPerMonth != null && r.rest > 1 ? '（1か月あたり ' + x.hoursPerMonth.toLocaleString("ja-JP") + '時間）' : ''));
+        if (per.length) h += '<p class="per">' + per.join('<br>') + '</p>';
+      }
+      h += '<p class="what">' + x.what + '</p></li>';
+    });
+    h += '</ul>';
+    out.innerHTML = h;
+  }
+  $("form").addEventListener("input", render);
+  $("form").addEventListener("change", render);
+  render();
+})();
+</script>
+<script src="../../assets/usage.js" defer></script>
+</body>
+</html>

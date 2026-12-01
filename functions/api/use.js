@@ -4,7 +4,7 @@
 // テーブル usage(day 日本時間の日付, tool ツール名, event 種類, n 回数)
 const TOOLS = new Set([
   "age", "calculator", "days", "ikukyu", "kaji-anbun", "keisaihi", "moji",
-  "mojiokoshi", "ownd-hikkoshi", "point", "salary", "warikan", "yaruki",
+  "mojiokoshi", "nenshu-kabe", "ownd-hikkoshi", "point", "salary", "warikan", "yaruki",
 ]);
 const EVENTS = new Set(["use"]);
 const ORIGIN_OK = /^https:\/\/([a-z0-9-]+\.)?komarigoto-lab\.pages\.dev$/;
