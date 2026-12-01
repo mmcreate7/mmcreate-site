@@ -35,5 +35,5 @@
 - 見る場所：Cloudflare ダッシュボード → Storage & databases → D1 → komarigoto-usage → Console で次のSQLを実行
   - 直近7日のツール別：`SELECT tool, SUM(n) AS uses FROM usage WHERE day >= date('now','+9 hours','-6 days') GROUP BY tool ORDER BY uses DESC;`
   - 日別：`SELECT day, tool, n FROM usage ORDER BY day DESC, n DESC LIMIT 100;`
-- 新しいツールを作ったら、`<script src="../../assets/usage.js" defer></script>` を入れ、`functions/api/use.js` の TOOLS にツール名（フォルダ名）を足す。フッターの注記「このページでは、ツールが使われた回数だけを数えています（入力した内容は送りません）。」も入れる
+- 新しいツールを作ったら、`<script src="../../assets/usage.js" defer></script>` を入れ、`functions/api/use.js` の TOOLS にツール名（フォルダ名）を足す。フッターの注記「このページでは、ページの閲覧状況（Cloudflare Web Analytics）と、ツールが使われた回数を数えています（入力した内容は送りません）。」も入れる
 - 外部のツール（フリマ利益ノート）とアプリ（こそだてノート・マイ棚）は対象外
