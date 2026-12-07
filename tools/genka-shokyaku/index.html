@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>パソコン・備品の減価償却　経費の目安計算｜個人事業主向け・30万円と40万円の境目にも対応｜こまりごとラボ</title>
+<meta name="description" content="個人事業主が買ったパソコンや備品を、その年に全額経費にする場合、3年に分ける場合、耐用年数で分ける場合で並べ、各年の経費の目安を計算する無料ツール。月割り、仕事で使う割合、2026年4月の30万円から40万円への変更に対応。計算表に写す行もコピーできます。登録不要・入力内容は送信しません。">
+<meta property="og:title" content="パソコン・備品の減価償却　経費の目安計算（個人事業主向け）">
+<meta property="og:description" content="買ったもの1つについて、全額・3年均等・定額法を並べて、各年の経費の目安を出す無料ツール。計算表に写す行もコピーできます。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="こまりごとラボ">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:url" content="https://komarigoto-lab.pages.dev/tools/genka-shokyaku/">
+<link rel="canonical" href="https://komarigoto-lab.pages.dev/tools/genka-shokyaku/">
+<meta name="theme-color" content="#F4F7F9">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/tool.css">
+<style>
+/* 入力の下に、方法を横に並べた結果を全幅で置く（スマホでは 入力 → 結果 → 説明 の順に縦） */
+.layout{grid-template-areas:"form how" "res res" "info info";row-gap:32px}
+.tool-col{grid-area:form}
+.res{grid-area:res}
+.how{grid-area:how}
+.info{grid-area:info;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 56px;align-items:start}
+.info h2{margin-top:28px}
+.info > div > h2:first-child{margin-top:0}
+.sec{border-top:1px dashed var(--line);margin-top:16px;padding-top:14px}
+.sec:first-child{border-top:0;margin-top:0;padding-top:0}
+.card .sec-h{font-size:16px;font-weight:900;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.sec-h .no{flex:none;display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--paper);font-size:13px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:end}
+.k{font-size:12.5px;font-weight:700;color:var(--ink-soft);display:block;margin-bottom:2px;line-height:1.4}
+input[type=date]{-webkit-appearance:none;appearance:none;min-width:0}
+.mt{margin-top:10px}
+.inline > .unit{flex:none}
+.res > h2{font-size:20px;font-weight:900;margin:0 0 8px}
+.res .result{margin-top:0}
+.sum{display:flex;flex-wrap:wrap;gap:2px 18px;font-size:14px;margin:0 0 10px;font-variant-numeric:tabular-nums}
+.ways{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:stretch}
+.way{background:var(--sheet);border:1px solid var(--line);border-top:6px solid var(--check);border-radius:10px;padding:10px 12px;min-width:0}
+.way.out{border-top-color:var(--line)}
+.way h3{font-size:15.5px;font-weight:900;margin:0;line-height:1.45}
+.way .cond{font-size:12.5px;color:var(--ink-soft);margin:4px 0 0;line-height:1.6}
+.way .fit{font-size:12.5px;font-weight:700;margin:4px 0 0;line-height:1.5}
+.way.out .fit{color:var(--ink-soft)}
+.way .first{margin:8px 0 0;font-size:13px;font-weight:700;color:var(--ink-soft);line-height:1.5}
+.way .first b{display:block;font-size:24px;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.3;white-space:nowrap}
+.way .first small{font-size:.55em;margin-left:2px}
+.way ol{list-style:none;margin:8px 0 0;padding:6px 0 0;border-top:2px solid var(--ink);font-size:13.5px;font-variant-numeric:tabular-nums}
+.way ol li{display:flex;justify-content:space-between;gap:6px}
+.way ol li span:last-child{white-space:nowrap;font-weight:700}
+.way ol li small{color:var(--ink-soft);font-size:11.5px;margin-left:2px}
+.way ol li.ttl{border-top:1px dashed var(--line);margin-top:4px;padding-top:4px}
+.way .req-h{font-size:12.5px;font-weight:700;margin:8px 0 0}
+.way .req{margin:0;padding:0 0 0 1.1em;font-size:12.5px;color:var(--ink-soft);line-height:1.6}
+.sheet{margin-top:20px}
+.sheet .g2,.btns{max-width:560px}
+.cells{margin:12px 0 0;border-top:2px solid var(--ink);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px;font-size:14px;font-variant-numeric:tabular-nums}
+.cells div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:5px 2px}
+.cells dt{color:var(--ink-soft)}
+.cells dd{margin:0;font-weight:700;text-align:right;overflow-wrap:anywhere}
+.btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.btns .copy{font-size:14px;line-height:1.4;padding:6px}
+.btns .sub{background:var(--sheet);color:var(--ink);border:2px solid var(--ink)}
+.btns .sub:hover{background:#EEF2F6}
+.copied{font-size:13.5px;font-weight:700;color:var(--check);min-height:1.8em;margin:4px 0 0}
+#plain{min-height:150px;width:100%;margin-top:8px;font:inherit;font-size:13px;border:1.5px solid var(--line);border-radius:10px;padding:8px}
+.caution{margin-top:16px;font-size:13.5px;border-left:4px solid var(--warn);padding:8px 12px;background:#FFF;border-radius:0 8px 8px 0}
+.caution p{margin:0}
+.caution p + p{margin-top:4px}
+.side .src dd{font-size:13px;margin-top:8px}
+.src a{word-break:break-all}
+@media (max-width:860px){
+  .layout{grid-template-areas:"form" "res" "how" "info";grid-template-columns:minmax(0,1fr)}
+  .ways{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .info{grid-template-columns:minmax(0,1fr)}
+  .info > div + div > h2:first-child{margin-top:28px}
+}
+@media (max-width:600px){
+  .ways,.cells,.sheet .g2{grid-template-columns:minmax(0,1fr)}
+  .res .result{padding:12px}
+}
+</style>
+<script src="../../assets/analytics.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header class="site-head">
+    <a class="logo" href="../../" aria-label="こまりごとラボ トップへ"><span>こまりごと</span>ラボ</a>
+    <nav><a href="../../#tools">ツール一覧</a></nav>
+  </header>
+  <p class="crumb"><a href="../../">トップ</a> ／ <a href="../../#tools">ツール</a> ／ パソコン・備品の減価償却</p>
+
+  <main class="layout">
+    <div class="tool-col">
+      <p class="worry">「<mark>このパソコン、今年ぜんぶ経費？</mark>」</p>
+      <h1>パソコン・備品の減価償却　経費の目安</h1>
+      <p class="lead">個人事業主の人向け。買ったもの1つの金額と日付を入れると、「その年に全額」「3年に分ける」「耐用年数で分ける」を並べて、それぞれの年の経費の目安を出します。新品を一括で買ったものが対象です（リース・分割払い・中古品・売却したものは対象外）。</p>
+
+      <form class="card" id="form" autocomplete="off" onsubmit="return false">
+        <div class="sec">
+          <h2 class="sec-h"><span class="no">1</span>買ったもの</h2>
+          <label class="k" for="item">種類（耐用年数）</label>
+          <select id="item"></select>
+          <div class="g2 mt">
+            <div><label class="k" for="name">名前（なくてもよい）</label><input type="text" id="name" maxlength="30" placeholder="例）ノートPC"></div>
+            <div><label class="k" for="life">耐用年数</label><div class="inline"><input type="number" id="life" inputmode="numeric" min="2" max="20" step="1" value="4"><span class="unit">年</span></div></div>
+          </div>
+          <p class="hint">一覧にないものは、国税庁の耐用年数表（ページの下の出典）で調べて、年数を入れてください（2〜20年）。</p>
+        </div>
+
+        <div class="sec">
+          <h2 class="sec-h"><span class="no">2</span>金額</h2>
+          <label class="k" for="price">1台（1組）の金額</label>
+          <div class="inline"><input type="text" class="big" id="price" inputmode="numeric" maxlength="14" placeholder="例）248000"><span class="unit">円</span></div>
+          <p class="hint">送料や購入手数料も含めます。消費税の免税事業者と、税込で帳簿をつけている人は<b>税込</b>、税抜で帳簿をつけている課税事業者は<b>税抜</b>の金額です。</p>
+        </div>
+
+        <div class="sec">
+          <h2 class="sec-h"><span class="no">3</span>日付</h2>
+          <div class="g2">
+            <div><label class="k" for="buy">買った日（受け取った日）</label><input type="date" id="buy" min="2022-04-01" max="2029-03-31"></div>
+            <div><label class="k" for="use">仕事で使い始めた日</label><input type="date" id="use" min="2022-04-01" max="2029-03-31"></div>
+          </div>
+          <p class="hint">使い始めた日が空欄なら、買った日と同じとして計算します。何年分の経費か・何か月分かは、<b>使い始めた日</b>で数えます。</p>
+        </div>
+
+        <div class="sec">
+          <h2 class="sec-h"><span class="no">4</span>仕事で使う割合</h2>
+          <div class="g2"><div><label class="k" for="pct">仕事だけで使うなら100</label><div class="inline"><input type="number" id="pct" inputmode="decimal" min="0.1" max="100" step="0.1" value="100"><span class="unit">%</span></div></div></div>
+          <p class="hint">私用でも使うものは、使う日数や時間などをもとにした割合を入れます。このツールでは、10万円・20万円などの線は、割合をかける前の金額で見ています。</p>
+        </div>
+      </form>
+    </div>
+
+    <section class="res" aria-labelledby="res-h">
+      <h2 id="res-h">方法ごとの、各年の経費の目安</h2>
+      <div class="result" id="result" aria-live="polite"></div>
+
+      <div class="card sheet" id="sheet" hidden>
+        <h2>計算表に写す行</h2>
+        <div class="g2">
+          <div><label class="k" for="way">方法</label><select id="way"></select></div>
+          <div><label class="k" for="year">何年分</label><select id="year"></select></div>
+        </div>
+        <dl class="cells" id="cells"></dl>
+        <p class="hint" id="sheetNote"></p>
+        <div class="btns">
+          <button type="button" class="copy" id="copyText">文字でコピー</button>
+          <button type="button" class="copy sub" id="copyTsv">表計算用にコピー</button>
+        </div>
+        <p class="copied" id="copied" role="status"></p>
+        <textarea id="plain" readonly hidden aria-label="コピーする文字"></textarea>
+      </div>
+
+      <div class="caution">
+        <p><b>結果は、入れた金額と日付から出した目安です。</b>どの方法が使えるか・どれを選ぶべきかを判定するものではありません。方法ごとの条件は、下の説明と国税庁のページで確かめ、迷うときは税務署や税理士にご相談ください。</p>
+        <p><b>次のものは対象外です：</b>リース、分割払い（利息・手数料の扱いを含む）、中古品、途中で売った・捨てたもの、家で使っていたものを仕事用に変えた場合、人に貸すためのもの、建物・内装、ソフトウェア。</p>
+      </div>
+    </section>
+
+    <aside class="side how">
+      <h2>使い方</h2>
+      <dl>
+        <dt>1. 種類を選び、金額と日付を入れる</dt>
+        <dd>金額は、ふつう取引される単位（1台・1組）で見ます。</dd>
+        <dt>2. 並んだ方法を見比べる</dt>
+        <dd>入れた金額が、その方法の金額の範囲に入っているものだけ、年ごとの経費を出します。金額のほかにも条件があるので、カードの下の条件も見てください。</dd>
+        <dt>3. 計算表に写す</dt>
+        <dd>方法と年を選ぶと、青色申告決算書・収支内訳書の「減価償却費の計算」の欄に合わせた行が出ます。</dd>
+      </dl>
+      <h2 style="margin-top:28px">月数の数え方（定額法）</h2>
+      <dl>
+        <dd>仕事で使い始めた月から12月までを数えます。月の途中でも1か月です。</dd>
+        <dd>例）1月20日から → 12か月<br>例）12月28日から → 1か月</dd>
+        <dd>月割りするのは定額法だけです。3年に分ける方法と、青色申告の特例は月割りしません。</dd>
+        <dd>買っただけで、年内に使い始めていないものは、その年の経費に入れず、使い始めた年から数えます。</dd>
+      </dl>
+    </aside>
+
+    <aside class="side info">
+      <div>
+        <h2>方法の説明</h2>
+        <dl>
+          <dt>10万円未満：使い始めた年に全額</dt>
+          <dd>青色申告でも白色申告でも、使い始めた年の経費にします。「減価償却費の計算」ではなく、消耗品費などに入れます。</dd>
+          <dt>10万円以上20万円未満：3年に分ける（一括償却資産）</dt>
+          <dd>買った金額の3分の1ずつを、使い始めた年から3年間の経費にします。耐用年数や使い始めた月は関係ありません。青色申告・白色申告のどちらの人にもある方法です。申告書に金額を書いた書類をつけ、計算の書類を残しておく必要があります。</dd>
+          <dt>10万円以上40万円未満：青色申告の特例（少額減価償却資産）</dt>
+          <dd>青色申告をしている一定の事業者が、使い始めた年に全額を経費にする特例です。<b>2026年（令和8年）3月31日までに買ったものは30万円未満、4月1日以後に買ったものは40万円未満</b>が対象です。期限は、2029年（令和11年）3月31日までに買って使い始めたものです。</dd>
+          <dd>主な条件：青色申告をしていること／常時使用する従業員の数（2026年4月1日以後に買ったものは400人以下）／この特例を使うものの合計が<b>年300万円まで</b>／決算書の摘要欄に「措法28の2」と書くなど、申告での記載と明細の保管。3年に分ける方法と、同じものに両方は使えません。</dd>
+          <dd>年の途中で開業・廃業した年は、300万円を12で割って、事業をしていた月数をかけた額が上限です（1か月に満たない月は1か月）。例）10月1日に開業 → 300万円÷12×3か月＝75万円。このツールは、ほかに買ったものとの合計は計算しません。</dd>
+          <dt>定額法：耐用年数で分ける</dt>
+          <dd>買った金額に、耐用年数ごとの「償却率」をかけて、毎年ほぼ同じ額を経費にします。最後は1円を残します。個人の人が償却方法の届出をしていないときは、一般的にこの定額法になります。定率法は扱いません。</dd>
+        </dl>
+
+        <h2>計算のしかた</h2>
+        <dl>
+          <dd>定額法 ＝ 買った金額 × 償却率 × 使った月数 ÷ 12（残りが1円になるまで）</dd>
+          <dd>3年に分ける ＝ 買った金額 ÷ 3（3年目は残り全部）</dd>
+          <dd>経費の目安 ＝ その年の償却費 × 仕事で使う割合</dd>
+          <dd>1円未満は切り上げています（国税庁の確定申告書等作成コーナーの減価償却費の端数の扱いを参考にしました）。会計ソフトなどとは、数円の違いが出ることがあります。</dd>
+        </dl>
+      </div>
+      <div>
+        <h2>このツールで扱わないこと</h2>
+        <dl>
+          <dd>方法が使えるか・どれが得かの判定、税額の計算、定率法、固定資産税（償却資産）の申告、消費税の計算は扱いません。リース、分割払い、中古品、売却・廃棄、家で使っていたものの転用、貸すためのもの、建物・内装、ソフトウェアも対象外です。</dd>
+          <dd>2022年4月1日〜2029年3月31日に買って、使い始めたものが対象です。副業などを雑所得として申告する人は、青色申告の特例の対象ではありません。</dd>
+          <dd>2026年3月31日と4月1日をまたいで注文・受け取りをしたものなど、買った日の数え方に迷うときは、税務署にご確認ください。</dd>
+        </dl>
+
+        <h2>出典（2026年12月7日に確認）</h2>
+        <dl class="src">
+          <dd>国税庁 No.2100「減価償却のあらまし」（10万円・20万円・30万円と40万円の線、期限、300万円、税込・税抜）<br><a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2100.htm" target="_blank" rel="noopener">https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2100.htm</a></dd>
+          <dd>国税庁 No.2106「定額法と定率法による減価償却」（計算式・月割り・1円）<br><a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2106.htm" target="_blank" rel="noopener">https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2106.htm</a></dd>
+          <dd>国税庁「主な減価償却資産の耐用年数表」<br><a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/pdf/2100_01.pdf" target="_blank" rel="noopener">https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/pdf/2100_01.pdf</a></dd>
+          <dd>国税庁「償却率」の表（定額法の償却率）<br><a href="https://www.nta.go.jp/law/joho-zeikaishaku/shotoku/shinkoku/070412/pdf/3.pdf" target="_blank" rel="noopener">https://www.nta.go.jp/law/joho-zeikaishaku/shotoku/shinkoku/070412/pdf/3.pdf</a></dd>
+          <dd>国税庁「令和7年分 青色申告決算書（一般用）の書き方」（計算表の欄・月数・1/3・措法28の2）<br><a href="https://www.nta.go.jp/taxes/shiraberu/shinkoku/tebiki/2025/pdf/037.pdf" target="_blank" rel="noopener">https://www.nta.go.jp/taxes/shiraberu/shinkoku/tebiki/2025/pdf/037.pdf</a></dd>
+          <dd>国税庁「減価償却費の端数処理」（確定申告書等作成コーナー）<br><a href="https://www.keisan.nta.go.jp/r5yokuaru/aoiroshinkoku/hitsuyokeihi/genkashokyakuhi/hasushori.html" target="_blank" rel="noopener">https://www.keisan.nta.go.jp/r5yokuaru/aoiroshinkoku/hitsuyokeihi/genkashokyakuhi/hasushori.html</a></dd>
+          <dd>中小企業庁「少額減価償却資産の特例」<br><a href="https://www.chusho.meti.go.jp/zaimu/zeisei/tokurei/syougaku_shisan.html" target="_blank" rel="noopener">https://www.chusho.meti.go.jp/zaimu/zeisei/tokurei/syougaku_shisan.html</a></dd>
+          <dd>租税特別措置法 第28条の2（300万円の月割り・申告の条件）、同施行令 第18条の5（従業員の数）、所得税法施行令 第139条（一括償却資産）</dd>
+        </dl>
+        <p class="note-s">結果は入力した内容にもとづく目安です。入力した内容は、お使いの端末の中だけで計算し、どこにも送信・保存しません（ページを閉じると消えます）。</p>
+
+        <section class="related" aria-labelledby="rel-h">
+          <h2 id="rel-h">ほかのツール</h2>
+          <ul>
+            <li><a href="../kaji-anbun/">家事按分の計算 <span>家賃・光熱費の経費の割合</span></a></li>
+            <li><a href="../calculator/">かんたん電卓 <span>税込・税抜もボタンひとつ</span></a></li>
+            <li><a href="../keisaihi/">掲載費の元が取れるか計算 <span>新規1人あたりの費用</span></a></li>
+          </ul>
+        </section>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<footer><div class="wrap"><a href="../../">こまりごとラボ トップ</a><a href="../../#tools">ほかのツール</a>© 2026 こまりごとラボ</div><div class="wrap" style="font-size:12px;opacity:.75;margin-top:6px">このページでは、ページの閲覧状況（Cloudflare Web Analytics）と、ツールが使われた回数を数えています（入力した内容は送りません）。</div></footer>
+
+<script>
+/*CORE-START*/
+var GENKA = (function(){
+  "use strict";
+  // 定額法の償却率 ×1000（平成19年4月1日以後取得。国税庁の償却率表、耐用年数2〜20年）
+  var RATE = {2:500,3:334,4:250,5:200,6:167,7:143,8:125,9:112,10:100,11:91,12:84,13:77,14:72,15:67,16:63,17:59,18:56,19:53,20:50};
+  // 国税庁「主な減価償却資産の耐用年数表」の器具・備品から、よく使うものだけ
+  var ITEMS = [
+    ["パソコン（サーバー用を除く）", 4], ["コピー機・レジ", 5], ["カメラ", 5], ["テレビ・音響機器", 5],
+    ["理容・美容の機器", 5], ["冷房・暖房の機器（建物の設備を除く）", 6], ["冷蔵庫・洗濯機", 6],
+    ["事務机・いす・キャビネット（主に金属製）", 15], ["事務机・いす・キャビネット（金属製以外）", 8]
+  ];
+  var MIN = "2022-04-01", MAX = "2029-03-31"; // 対応する期間（終わりは特例の期限）
+  var CHANGE = "2026-04-01";                  // この日以後に取得したものは40万円未満
+  function num(v){
+    v = String(v == null ? "" : v).replace(/[０-９．]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); }).replace(/[,，円\s]/g, "");
+    return v === "" ? NaN : /^\d+(\.\d+)?$/.test(v) ? Number(v) : -1; // 数字でないものは -1（範囲外としてエラー表示）
+  }
+  function ymd(s){
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || "");
+    if (!m) return null;
+    var d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+    return d.getUTCMonth() === +m[2] - 1 && d.getUTCDate() === +m[3] ? {y: +m[1], m: +m[2]} : null;
+  }
+  // 小数の誤差を避けるため、整数どうしで割って切り上げる
+  function ceilDiv(a, b){ var r = a % b; return (a - r) / b + (r > 0 ? 1 : 0); }
+  function limit(buy){ return buy >= CHANGE ? 400000 : 300000; }
+
+  function straight(price, life, y, m){
+    var out = [], book = price, months = 13 - m;
+    while (book > 1) {
+      var dep = Math.min(ceilDiv(price * RATE[life] * months, 12000), book - 1);
+      book -= dep;
+      out.push({year: y++, months: months, dep: dep, book: book});
+      months = 12;
+    }
+    return out;
+  }
+  function thirds(price, y){
+    var a = ceilDiv(price, 3);
+    return [{year: y, dep: a, book: price - a}, {year: y + 1, dep: a, book: price - 2 * a}, {year: y + 2, dep: price - 2 * a, book: 0}];
+  }
+  // i: {price, buy, use, life, pct}（price・life・pct は数値、日付は YYYY-MM-DD）
+  function calc(i){
+    if (isNaN(i.price)) return {empty: i.buy ? "金額を入れると、ここに結果が出ます。" : "金額と買った日を入れると、ここに方法ごとの経費の目安が並びます。"};
+    if (!(i.price >= 1 && i.price <= 100000000) || Math.floor(i.price) !== i.price) return {error: "金額は、1円〜1億円の整数で入れてください。"};
+    if (!i.buy) return {empty: "買った日を入れると、ここに結果が出ます。"};
+    var use = i.use || i.buy, u = ymd(use);
+    if (!ymd(i.buy) || !u) return {error: "日付を確かめてください。"};
+    if (i.buy < MIN || i.buy > MAX || use > MAX) return {error: "2022年4月1日〜2029年3月31日に買って、使い始めたものが対象です。"};
+    if (use < i.buy) return {error: "使い始めた日は、買った日以後の日付を入れてください。"};
+    if (!RATE[i.life]) return {error: "耐用年数は、2〜20年の整数で入れてください。"};
+    var p10 = Math.round(i.pct * 10);
+    if (!(i.pct > 0 && i.pct <= 100) || Math.abs(p10 - i.pct * 10) > 1e-6) return {error: "仕事で使う割合は、0.1〜100%で入れてください（小数は1けたまで）。"};
+    var p = i.price, lim = limit(i.buy);
+    var one = [{year: u.y, dep: p, book: 0}];
+    var ways = [
+      {key: "under10", ok: p < 100000, rows: one},
+      {key: "three", ok: p >= 100000 && p < 200000, rows: thirds(p, u.y)},
+      {key: "special", ok: p >= 100000 && p < lim, rows: one},
+      {key: "straight", ok: p >= 100000, rows: straight(p, i.life, u.y, u.m)}
+    ];
+    ways.forEach(function(w){
+      w.total = 0;
+      w.rows = !w.ok ? [] : w.rows.map(function(r){
+        var e = ceilDiv(r.dep * p10, 1000);
+        w.total += e;
+        return {year: r.year, months: r.months || null, dep: r.dep, exp: e, book: r.book};
+      });
+    });
+    return {ways: ways, limit: lim, year: u.y, price: p, pct: p10 / 10, life: i.life, buy: i.buy, use: use};
+  }
+  function yen(n){ return String(n).replace(/\B(?=(\d{3})+$)/g, ","); }
+  function nendo(y){ return y + "年（令和" + (y - 2018) + "年）分"; }
+  // 計算表の1行分を [欄の名前, 値] で返す
+  function row(res, key, year, name){
+    var w = res.ways.filter(function(x){ return x.key === key; })[0];
+    var r = w && w.rows.filter(function(x){ return x.year === year; })[0];
+    if (!r) return null;
+    var b = ymd(res.buy), bought = "R" + (b.y - 2018) + "." + b.m;
+    var nm = String(name || "").replace(/\s+/g, " ").trim() || (key === "three" ? "一括償却資産" : "（名前）");
+    if (key === "under10") return [["入れる科目の例", "消耗品費"], ["名前", nm], ["買った年月", bought], ["買った金額", yen(res.price)], ["仕事で使う割合", res.pct + "%"], ["経費の目安", yen(r.exp)]];
+    var st = key === "straight", th = key === "three";
+    return [
+      ["減価償却資産の名称等", nm], ["面積又は数量", "1"], ["取得年月", bought],
+      ["取得価額", yen(res.price)], ["償却の基礎になる金額", yen(res.price)],
+      ["償却方法", st ? "定額" : "—"], ["耐用年数", st ? String(res.life) : "—"],
+      ["償却率", st ? "0." + ("00" + RATE[res.life]).slice(-3) : th ? "1/3" : "—"],
+      ["本年中の償却期間", st ? r.months + "/12" : "—"],
+      ["本年分の普通償却費", yen(r.dep)], ["本年分の償却費合計", yen(r.dep)],
+      ["事業専用割合", res.pct + "%"], ["本年分の必要経費算入額", yen(r.exp)], ["未償却残高", yen(r.book)],
+      ["摘要", st ? "" : th ? "一括償却資産" : "措法28の2"]
+    ];
+  }
+  // 表計算に貼る形（タブ区切り）。式や日付として読まれないようにする
+  function tsv(cells){
+    var safe = function(v){ return /^\d+\/\d+$/.test(v) ? '="' + v + '"' : /^[=+\-@]/.test(v) ? "'" + v : v; };
+    return cells.map(function(c){ return c[0]; }).join("\t") + "\n" + cells.map(function(c){ return safe(c[1]); }).join("\t");
+  }
+  return {RATE: RATE, ITEMS: ITEMS, num: num, calc: calc, row: row, tsv: tsv, yen: yen, nendo: nendo};
+})();
+if (typeof module !== "undefined") module.exports = GENKA;
+/*CORE-END*/
+
+(function(){
+  "use strict";
+  if (typeof document === "undefined") return;
+  var $ = function(id){ return document.getElementById(id); };
+  var G = GENKA, yen = G.yen, res = null;
+  var TXT = {
+    under10: {t: "その年に全額", cond: "10万円未満のもの", req: ["青色申告・白色申告のどちらでも", "消耗品費などに入れる"]},
+    three: {t: "3年に分ける（一括償却資産）", cond: "10万円以上20万円未満のもの", req: ["青色申告・白色申告のどちらでも", "月割りなし。毎年3分の1ずつ", "申告書につける書類と、計算の書類の保存が必要"]},
+    special: {t: "その年に全額（青色申告の特例）", req: ["青色申告をしていること", "従業員の数の条件がある", "この特例を使うものの合計が年300万円まで（年の途中で開業した年は月割り）", "決算書の摘要欄に「措法28の2」と書くなど、申告での記載が必要"]},
+    straight: {t: "耐用年数で分ける（定額法）", cond: "10万円以上のもの", req: ["青色申告・白色申告のどちらでも", "使い始めた月から月割り", "最後は1円を残す"]}
+  };
+  var NOTE = {
+    under10: "10万円未満のものは「減価償却費の計算」の表ではなく、消耗品費などの経費に入れます。",
+    three: "同じ年に使い始めた一括償却資産がほかにもあるときは、まとめた合計額で計算します。書き方は、その年分の決算書の手引きでご確認ください。",
+    special: "この特例を使うものがほかにもあるときは、合計額で書き、1つずつの明細を手元に残す方法があります。書き方は、その年分の決算書の手引きでご確認ください。",
+    straight: "翌年からも、未償却残高が1円になるまで毎年書きます。書き方は、その年分の決算書の手引きでご確認ください。"
+  };
+  $("item").innerHTML = G.ITEMS.map(function(x, i){ return '<option value="' + i + '">' + x[0] + '：' + x[1] + '年</option>'; }).join("") + '<option value="">一覧にない（年数を自分で入れる）</option>';
+
+  function fill(sel, opts, keep){
+    sel.innerHTML = opts.map(function(o){ return '<option value="' + o[0] + '">' + o[1] + '</option>'; }).join("");
+    if (opts.some(function(o){ return String(o[0]) === String(keep); })) sel.value = keep;
+  }
+  function cells(){ return G.row(res, $("way").value, Number($("year").value), $("name").value); }
+  function sheet(){
+    $("sheet").hidden = !res;
+    $("copied").textContent = ""; $("plain").hidden = true;
+    if (!res) return;
+    var oks = res.ways.filter(function(w){ return w.ok; }), prev = $("way").value;
+    fill($("way"), oks.map(function(w){ return [w.key, TXT[w.key].t]; }), prev);
+    var w = oks.filter(function(x){ return x.key === $("way").value; })[0];
+    fill($("year"), w.rows.map(function(r){ return [r.year, G.nendo(r.year)]; }), $("year").value);
+    var box = $("cells"); box.textContent = "";
+    cells().forEach(function(c){
+      var d = document.createElement("div"), a = document.createElement("dt"), b = document.createElement("dd");
+      a.textContent = c[0]; b.textContent = c[1] || "（なし）"; d.appendChild(a); d.appendChild(b); box.appendChild(d);
+    });
+    $("sheetNote").textContent = NOTE[w.key];
+  }
+  function render(){
+    var r = G.calc({price: G.num($("price").value), buy: $("buy").value, use: $("use").value, life: G.num($("life").value), pct: G.num($("pct").value)});
+    var out = $("result"); res = null;
+    if (r.empty || r.error) {
+      out.innerHTML = r.error ? '<p class="err">' + r.error + '</p>' : '<p class="r-label" style="margin:0">' + r.empty + '</p>';
+      sheet(); return;
+    }
+    res = r;
+    var h = '<p class="sum"><span>買った金額 <b>' + yen(r.price) + '円</b></span><span>最初の年 <b>' + G.nendo(r.year) + '</b></span><span>仕事で使う割合 <b>' + r.pct + '%</b></span></p><ul class="ways">';
+    r.ways.forEach(function(w){
+      var t = TXT[w.key];
+      var cond = w.key === "special" ? "10万円以上" + r.limit / 10000 + "万円未満のもの（" + (r.limit === 400000 ? "2026年4月1日以後" : "2026年3月31日まで") + "に買った場合）" : t.cond;
+      h += '<li class="way' + (w.ok ? '' : ' out') + '"><h3>' + t.t + '</h3><p class="cond">' + cond + '</p>';
+      if (!w.ok) { h += '<p class="fit">入れた金額は、この範囲の外です。</p></li>'; return; }
+      h += '<p class="fit">入れた金額は、この範囲の中です。</p>';
+      h += '<p class="first">最初の年の経費の目安<b>' + yen(w.rows[0].exp) + '<small>円</small></b></p><ol>';
+      w.rows.forEach(function(x){ h += '<li><span>' + x.year + '年分' + (x.months ? '<small>（' + x.months + 'か月）</small>' : '') + '</span><span>' + yen(x.exp) + '円</span></li>'; });
+      h += '<li class="ttl"><span>合計</span><span>' + yen(w.total) + '円</span></li></ol>';
+      h += '<p class="req-h">金額のほかの主な条件・決まり</p><ul class="req">' + t.req.map(function(q){ return '<li>' + q + '</li>'; }).join("") + '</ul></li>';
+    });
+    out.innerHTML = h + '</ul>';
+    sheet();
+  }
+  $("item").addEventListener("change", function(){
+    if (this.value === "") { $("life").value = ""; $("life").focus(); } else $("life").value = G.ITEMS[+this.value][1];
+  });
+  $("life").addEventListener("input", function(){
+    if ($("item").value !== "" && G.ITEMS[+$("item").value][1] !== G.num(this.value)) $("item").value = "";
+  });
+  $("form").addEventListener("input", render);
+  $("form").addEventListener("change", render);
+  $("way").addEventListener("change", sheet);
+  $("year").addEventListener("change", sheet);
+
+  function copy(text){
+    var msg = $("copied"), done = "コピーしました。";
+    function fallback(){
+      var p = $("plain"); p.value = text; p.hidden = false; p.focus(); p.select();
+      var ok = false; try { ok = document.execCommand("copy"); } catch (e) {}
+      if (ok) p.hidden = true;
+      msg.textContent = ok ? done : "コピーできませんでした。下の文字を長押し（右クリック）してコピーしてください。";
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function(){ msg.textContent = done; }, fallback);
+    else fallback();
+  }
+  $("copyText").addEventListener("click", function(){
+    copy([G.nendo(Number($("year").value)) + "　" + TXT[$("way").value].t + "（目安）"].concat(cells().map(function(c){ return c[0] + "：" + c[1]; })).join("\n"));
+  });
+  $("copyTsv").addEventListener("click", function(){ copy(G.tsv(cells())); });
+  render();
+})();
+</script>
+<script src="../../assets/usage.js" defer></script>
+</body>
+</html>
