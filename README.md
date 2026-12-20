@@ -37,3 +37,14 @@
   - 日別：`SELECT day, tool, n FROM usage ORDER BY day DESC, n DESC LIMIT 100;`
 - 新しいツールを作ったら、`<script src="../../assets/usage.js" defer></script>` を入れ、`functions/api/use.js` の TOOLS にツール名（フォルダ名）を足す。フッターの注記「このページでは、ページの閲覧状況（Cloudflare Web Analytics）と、ツールが使われた回数を数えています（入力した内容は送りません）。」も入れる
 - 外部のツール（フリマ利益ノート）とアプリ（こそだてノート・マイ棚）は対象外
+
+## 管理画面（2026-12-20 追加）
+- URL：https://komarigoto-lab.pages.dev/admin/ （パスワード保護・検索に出ない）
+- 見られるもの：PV・訪問・ツールの利用回数（今日／7日／28日）、日別の推移、流入元、ツール一覧（ツールごとのPV・利用回数・使われた率）
+- 仕組み：`admin/index.html` → `functions/api/admin/stats.js`。パスワードは `functions/_admin-auth.js`（`functions/admin/_middleware.js` と `functions/api/admin/_middleware.js` から呼ぶ）
+- ツール一覧は `sitemap.xml` の `/tools/…/`・`/apps/…/` から自動で作る。新しいツールを sitemap に足せば管理画面にも出る。外部のツール・アプリは `stats.js` の `EXTERNAL` に足す
+- Cloudflare Pages の設定 → Variables and Secrets（オーナーが設定）
+  - `ADMIN_PASSWORD`（Secret）… 管理画面のパスワード。未設定のあいだは管理画面は開けない
+  - `CF_API_TOKEN`（Secret）… PV用。Custom token、権限 Account / Account Analytics / Read
+  - `CF_ACCOUNT_ID` … CloudflareのアカウントID
+  - 追加・変更したら再デプロイで反映
