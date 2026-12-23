@@ -152,6 +152,7 @@ header p{margin:0;color:var(--soft);font-size:15px}
       <button class="btn" id="stop" type="button"><svg viewBox="0 0 16 16"><rect x="3" y="3" width="10" height="10" rx="1"/></svg>とめる</button>
       <button class="btn" id="undo" type="button">ひとつもどす</button>
       <button class="btn" id="clear" type="button">ぜんぶけす</button>
+      <button class="btn" id="share" type="button">リンクでおくる</button>
       <label class="lab">はやさ <input type="range" id="bpm" min="50" max="160" step="5" value="100"> <b id="bpmv">100</b></label>
     </div>
   </div>
@@ -201,13 +202,14 @@ header p{margin:0;color:var(--soft);font-size:15px}
 
   <section class="box" aria-labelledby="h-songs">
     <h2 id="h-songs">ほぞんした曲</h2>
-    <p>曲（メロディ）はこのブラウザにほぞんされます。うたはほぞんされないので、「音のファイルにする」でのこしてね。</p>
+    <p>曲と、入れたうたは、このブラウザにほぞんされます（ほかのパソコンやスマホには入りません）。</p>
     <div class="name"><input id="sname" maxlength="30" placeholder="曲のなまえ" aria-label="曲のなまえ"><button class="btn main" id="save" type="button">ほぞん</button></div>
     <ul class="songs" id="songs"></ul>
     <div class="msg" id="smsg" aria-live="polite"></div>
   </section>
 </div>
 
+<style>.related{margin-top:36px}.related ul{list-style:none;margin:0;padding:0;border-top:2px solid currentColor}.related li{border-bottom:1px solid rgba(127,127,127,.35)}.related a{display:flex;justify-content:space-between;gap:12px;padding:12px 4px;text-decoration:none;font-weight:700;color:inherit}.related a span{font-weight:400;font-size:14px;opacity:.75;text-align:right}.related a:hover{text-decoration:underline;text-underline-offset:4px}.related .more{margin:12px 0 0;font-size:14px}</style><div class="wrap"><section class="related" aria-labelledby="rel-h"><h2 id="rel-h">同じ星座のツール（あそび・趣味）</h2><ul><li><a href="../../apps/mytana/">マイ棚 <span>飾りきれないコレクションも、ぜんぶ棚に。</span></a></li><li><a href="https://tabijitaku-note.pages.dev/" target="_blank" rel="noopener">たびじたくノート <span>出張の日数から、下着の枚数まで持ち物を自動で計算。</span></a></li><li><a href="../../apps/kosodate-note/">こそだてノート <span>保育園の準備チェックと、きょうだいの育児記録。</span></a></li></ul><p class="more"><a href="../../#list">すべてのツールを、こまりごとラボの星空から探す</a></p></section></div>
 </main>
 
 <style>
@@ -217,7 +219,7 @@ footer a{color:var(--ink)}
 footer p{margin:6px 0 0;flex-basis:100%;font-size:12.5px}
 </style>
 <footer><div class="wrap"><a href="../../">こまりごとラボ トップ</a><a href="../../request/">困りごとを送る</a><span>© 2026 こまりごとラボ</span>
-<p>録音したうたと、つくった曲は、お使いの端末の中だけで扱い、どこにも送りません（曲はこのブラウザに保存されます）。このページでは、ページの閲覧状況（Cloudflare Web Analytics）と、ツールが使われた回数（どのツールかだけ）を数えています。</p></div></footer>
+<p>録音したうたと、つくった曲は、お使いの端末の中だけで扱い、どこにも送りません（曲と、入れたうたは、このブラウザに保存されます）。このページでは、ページの閲覧状況（Cloudflare Web Analytics）と、ツールが使われた回数（どのツールかだけ）を数えています。</p></div></footer>
 
 <script>
 {
@@ -590,26 +592,67 @@ function wav(ab){
   return new Blob([b], {type: "audio/wav"});
 }
 
-// ===== ほぞん =====
+// ===== ほぞん（うたは IndexedDB に） =====
+const idb = () => new Promise((res, rej) => { const r = indexedDB.open("doremi-kenhamo", 1); r.onupgradeneeded = () => r.result.createObjectStore("voices"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+async function vput(k, v){ try { const db = await idb(); await new Promise((res, rej) => { const t = db.transaction("voices", "readwrite"); t.objectStore("voices").put(v, k); t.oncomplete = res; t.onerror = () => rej(t.error); }); return true; } catch (e){ return false; } }
+async function vget(k){ try { const db = await idb(); return await new Promise((res, rej) => { const q = db.transaction("voices").objectStore("voices").get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); } catch (e){ return null; } }
+async function vdel(k){ try { const db = await idb(); db.transaction("voices", "readwrite").objectStore("voices").delete(k); } catch (e){} }
 function renderSongs(){
-  $("songs").innerHTML = saved.length ? saved.map((s, i) => `<li><span>${esc(s.name)}<small>${s.notes.length}音</small></span><button type="button" data-open="${i}">ひらく</button><button type="button" data-del="${i}">けす</button></li>`).join("") : '<li><span style="color:var(--soft);font-weight:500">まだありません</span></li>';
+  $("songs").innerHTML = saved.length ? saved.map((s, i) => `<li><span>${esc(s.name)}<small>${s.notes.length}音${s.hasVoice ? "・うたつき" : ""}</small></span><button type="button" data-open="${i}">ひらく</button><button type="button" data-del="${i}">けす</button></li>`).join("") : '<li><span style="color:var(--soft);font-weight:500">まだありません</span></li>';
 }
-$("save").onclick = () => {
+$("save").onclick = async () => {
   if (!song.notes.length){ $("smsg").textContent = "曲が空っぽです"; return; }
   const name = $("sname").value.trim() || `曲 ${saved.length + 1}`;
   song.name = name; const copy = JSON.parse(JSON.stringify(song));
+  let withVoice = false;
+  if (voice){ withVoice = await vput(name, {sr: voice.buf.sampleRate, pcm: voice.buf.getChannelData(0).slice(), bpm: voice.bpm}); }
+  else vdel(name);
+  copy.hasVoice = withVoice;
   const i = saved.findIndex(s => s.name === name); if (i >= 0) saved[i] = copy; else saved.unshift(copy);
-  persist(); renderSongs(); $("smsg").textContent = `「${name}」をほぞんしました`;
+  persist(); renderSongs();
+  $("smsg").textContent = voice && !withVoice ? `「${name}」をほぞんしました（うたはほぞんできませんでした）` : `「${name}」をほぞんしました${withVoice ? "（うたも）" : ""}`;
 };
 $("songs").addEventListener("click", e => {
   const o = e.target.closest("[data-open]"), d = e.target.closest("[data-del]");
-  if (o){ stopAll(); song = JSON.parse(JSON.stringify(saved[+o.dataset.open])); voice = null; $("sname").value = song.name; syncBpm(); cursor = songEnd(); changed(); $("smsg").textContent = `「${song.name}」をひらきました`; }
+  if (o){
+    stopAll(); song = JSON.parse(JSON.stringify(saved[+o.dataset.open])); voice = null; delete song.hasVoice;
+    $("sname").value = song.name; syncBpm(); cursor = songEnd(); changed(); $("smsg").textContent = `「${song.name}」をひらきました`;
+    vget(song.name).then(v => {
+      if (!v || !v.pcm || v.bpm !== song.bpm) return;
+      const c = audio(), buf = c.createBuffer(1, v.pcm.length, v.sr); buf.getChannelData(0).set(v.pcm);
+      voice = {buf, bpm: v.bpm}; updVoiceUI(); $("smsg").textContent = `「${song.name}」をひらきました（うたも）`;
+    });
+  }
   if (d){
-    if (d.dataset.armed){ const n = saved[+d.dataset.del].name; saved.splice(+d.dataset.del, 1); persist(); renderSongs(); $("smsg").textContent = `「${n}」をけしました`; }
+    if (d.dataset.armed){ const n = saved[+d.dataset.del].name; saved.splice(+d.dataset.del, 1); vdel(n); persist(); renderSongs(); $("smsg").textContent = `「${n}」をけしました`; }
     else { d.dataset.armed = 1; d.textContent = "ほんとに？"; setTimeout(() => { if (d.isConnected){ delete d.dataset.armed; d.textContent = "けす"; } }, 3000); }
   }
 });
 $("sname").value = song.name || "";
+
+// ===== 曲をリンクでおくる =====
+function b64u(str){ return btoa(String.fromCharCode(...new TextEncoder().encode(str))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+function unb64u(c){ c = c.replace(/-/g, "+").replace(/_/g, "/"); const bin = atob(c); return new TextDecoder().decode(Uint8Array.from(bin, ch => ch.charCodeAt(0))); }
+function shareCode(){ return b64u(JSON.stringify({v: 1, b: song.bpm, n: song.notes.flatMap(n => [n.m, Math.round(n.b * 100), Math.round(n.l * 100)])})); }
+$("share").onclick = async () => {
+  if (!song.notes.length){ setStatus("さきに曲をつくってね"); return; }
+  const url = location.origin + location.pathname + "#s=" + shareCode();
+  try { await navigator.clipboard.writeText(url); setStatus("曲のリンクをコピーしました。LINEなどに貼ってね（うたは入りません）"); }
+  catch (e){ setStatus("このリンクをコピーしてね：" + url); }
+};
+function loadShared(){
+  const m = location.hash.match(/^#s=([A-Za-z0-9_-]+)$/); if (!m) return false;
+  try {
+    const d = JSON.parse(unb64u(m[1])); if (d.v !== 1 || !Array.isArray(d.n)) return false;
+    const notes = []; for (let i = 0; i + 2 < d.n.length; i += 3){ const mm = d.n[i] | 0; if (mm >= LO && mm <= HI) notes.push({m: mm, b: d.n[i + 1] / 100, l: Math.max(.1, d.n[i + 2] / 100)}); }
+    if (!notes.length) return false;
+    song = {name: "", bpm: Math.min(160, Math.max(50, d.b | 0 || 100)), notes: notes.slice(0, 2000)}; voice = null; persist();
+    history.replaceState(null, "", location.pathname);
+    setStatus("送られた曲をひらきました。「きく」で聴けます");
+    return true;
+  } catch (e){ return false; }
+}
+loadShared();
 
 syncBpm(); renderRoll(); renderSongs(); updVoiceUI();
 }

@@ -128,7 +128,7 @@ form{position:relative;width:min(520px,100%);margin-top:6px}
 <nav class="foot" aria-label="そのほか"><button type="button" id="all">一覧で見る</button><a href="request/">困りごとを送る</a></nav>
 <div id="list" role="dialog" aria-labelledby="l-h" hidden>
   <div class="lhead"><h2 id="l-h">すべてのツール</h2><button type="button" id="lx">閉じる</button></div>
-  <div id="lbody"></div>
+  <div id="lbody"><!--LIST--><h3>お金と手続き</h3><a href="tools/nenshu-kabe/"><b>年収の壁 計算</b><small>今年あといくら・何時間働けるかがわかる。178万円・136万円の壁に対応。</small></a><a href="tools/ikukyu/"><b>育休給付金の計算</b><small>育休中にもらえる給付金の目安を計算。</small></a><a href="tools/salary/"><b>時給・月給・年収の換算</b><small>時給1,200円は年収いくら？がすぐわかる。</small></a><a href="tools/point/"><b>ポイント還元込みの比較</b><small>送料・クーポン・ポイントまで入れて、どっちが安いか比べる。</small></a><a href="tools/warikan/"><b>割り勘計算</b><small>端数や幹事多め、傾斜もすぐ計算。</small></a><a href="https://satto-kakeibo.pages.dev/" target="_blank" rel="noopener"><b>サッと家計簿</b><small>買ったその場で1秒記録できる家計簿。</small></a><h3>個人事業・しごと</h3><a href="tools/kaji-anbun/"><b>家事按分の計算</b><small>家賃・光熱費・通信費を面積と時間で按分。</small></a><a href="tools/genka-shokyaku/"><b>減価償却の目安計算</b><small>パソコン・備品を経費にするときの目安。</small></a><a href="tools/keisaihi/"><b>掲載費の元が取れるか計算</b><small>広告や掲載費が何人で元が取れるか。</small></a><a href="tools/ownd-hikkoshi/"><b>Ameba Owndの引っ越し</b><small>ホームページの文章とHTMLを作って引っ越す。</small></a><a href="https://furima-rieki-note.pages.dev/" target="_blank" rel="noopener"><b>フリマ利益ノート</b><small>メルカリの手数料・送料を引いた利益を記録。</small></a><h3>暮らしと家族</h3><a href="https://tabijitaku-note.pages.dev/" target="_blank" rel="noopener"><b>たびじたくノート</b><small>出張の日数から、下着の枚数まで持ち物を自動で計算。</small></a><a href="apps/kosodate-note/"><b>こそだてノート</b><small>保育園の準備チェックと、きょうだいの育児記録。</small></a><a href="tools/days/"><b>日数計算</b><small>何日間？何日後？あと何日？がすぐわかる。</small></a><a href="tools/age/"><b>年齢・和暦早見表</b><small>何歳？令和何年？学年は？がすぐわかる。</small></a><a href="tools/calculator/"><b>かんたん電卓</b><small>消費税の計算つきの電卓。</small></a><a href="tools/yaruki/"><b>やる気スイッチ診断</b><small>やる気が出ない原因と、いますぐできる一歩。</small></a><h3>ことば</h3><a href="tools/moji/"><b>文字数カウント</b><small>Xの140字やInstagramに収まるかすぐわかる。</small></a><a href="tools/mojiokoshi/"><b>音声文字起こし</b><small>話すだけで日本語のテキストに。</small></a><h3>あそび・趣味</h3><a href="apps/mytana/"><b>マイ棚</b><small>飾りきれないコレクションも、ぜんぶ棚に。</small></a><a href="tools/kenhamo/"><b>ドレミけんハモ</b><small>キーボードで鍵盤ハーモニカを吹いて曲をつくる。できた曲に、うたも入れられる。</small></a><!--/LIST--></div>
 </div>
 
 <script>
@@ -245,9 +245,11 @@ $("x").addEventListener("click", () => $("card").classList.remove("open"));
 addEventListener("keydown", e => { if (e.key === "Escape") $("card").classList.remove("open"); });
 
 // 一覧
-$("lbody").innerHTML = GROUPS.map(g => `<h3>${esc(g.name)}</h3>` + (byG[g.id]||[]).map(t => `<a href="${esc(t.u)}"${t.u.startsWith("http") ? ' target="_blank" rel="noopener"' : ""}><b>${esc(t.n)}</b><small>${esc(t.d)}</small></a>`).join("")).join("");
+// 一覧の中身は scripts/build_links.py で静的に書き出している（検索エンジン向け）
 $("all").addEventListener("click", () => { $("list").hidden = false; $("lx").focus(); });
-$("lx").addEventListener("click", () => { $("list").hidden = true; $("all").focus(); });
+$("lx").addEventListener("click", () => { $("list").hidden = true; $("all").focus(); if (location.hash === "#list") history.replaceState(null, "", location.pathname); });
+if (location.hash === "#list") $("list").hidden = false;
+addEventListener("hashchange", () => { if (location.hash === "#list") $("list").hidden = false; });
 addEventListener("keydown", e => { if (e.key === "Escape") $("list").hidden = true; });
 
 // 背景の星
